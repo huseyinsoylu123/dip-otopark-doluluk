@@ -1,15 +1,19 @@
-# dip-otopark-doluluk
-Digital Image Processing - 8. Konu: Masaustu Otopark Doluluk Tespiti
-Konu ve Kapsam: 8. Konu — Masaüstü Otopark Doluluk Tespiti; kağıda çizilmiş P1–P6 park yerleri üzerinde 0 (boş) ve 1 (dolu) sınıflandırması ile boş yer sayısının (empty_count) kestirimi
+# Masaüstü Otopark Doluluk Tespiti (8. Konu)
 
-Veri Seti ve Bölümleme: K1 (normal/yüksek ışık ve gölge), K2 (düşük ışık) ve K3 (farklı açı/üstten görünüm) koşullarında 20'şer görselden toplam 60 görsel; train (42 görsel: koşul başına 14) ve test (18 görsel: koşul başına 6) olarak ayrılmıştır
+Bu proje, sabit bir kamera altında tanımlanan `P1–P6` park alanlarının boş (`0`) veya dolu (`1`) durumunu belirlemek ve boş park yeri sayısını (`empty_count`) hesaplamak için klasik görüntü işleme yöntemleri kullanan dönem projesidir. Çalışmada derin öğrenme, hazır nesne tanıma modelleri, OCR/harici API servisleri veya öğrenilmiş sınıflandırıcılar kullanılmamıştır.
 
-Yöntem: EXIF yönlendirme düzeltmesi ve boyut hizalaması, Gaussian bulanıklaştırma, rois.json kutularında %14 iç pay kırpımı (çizgi taşması ve dış sınır etkisini azaltmak için), kutu içi medyan oranıyla ışık dengelenmesi, anlamlı piksel değişim oranı (|I_norm - I_ref| > 25) ve yatay/dikey gradyan (kenar) farkının ağırlıklı birleşimi (eşik = 35.75, yalnızca train üzerinde seçilmiştir)
+## Ekip Üyeleri
+- **Hüseyin Soylu**
+- **Halil Köroğlu**
+- **Oğuzhan Uysal**
 
-Değerlendirme Sonuçları:
+## Yöntem Özeti
+- Görüntüler EXIF yönüne göre düzeltilir, gri tonlamaya çevrilir, referans kare boyutuna hizalanır ve Gaussian bulanıklaştırma ile yumuşatılır.
+- `rois.json` içindeki `P1–P6` kutularından `%14` iç kenar payı (`inset_ratio = 0.14`) bırakılarak çizgi ve dış kenar taşmaları azaltılır.
+- Kutu içi kontrastı aşırı şişirmeden temel aydınlatma seviyesi dengelenir; anlamlı piksel değişim oranı (`|I_norm - I_ref| > 25`) ve gradyan farkı birleştirilerek `35.75` eşiği ile karar üretilir.
 
-train (42 görsel): Genel F1 = 0.8654, Precision = 0.8257, Recall = 0.9091, Boş Yer MAE = 0.3810
+## Kurulum ve Çalıştırma
+Gerekli bağımlılıkları yüklemek için:
 
-test (18 görsel): Genel F1 = 0.9481, Precision = 0.9275, Recall = 0.9697, Boş Yer MAE = 0.3889 (p1–p6 F1 aralığı 0.929–0.966)
-
-Kısıtlar ve Gözlemler: train setinde özellikle K1 (F1 = 0.7188) ve K2 (MAE = 0.6429) koşullarında gölge veya düşük ışık kaynaklı yanlış pozitif/negatifler gözlenmiştir; test setinde ise test_K1_img18.jpeg (p5) tek hatalı park yeri olarak kaydedilmiştir
+```powershell
+pip install -r requirements.txt
